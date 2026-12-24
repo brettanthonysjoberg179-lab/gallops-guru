@@ -45,6 +45,7 @@ nav a:hover { text-decoration: underline; }
 .meta { font-size: 0.95rem; color: #555; margin-bottom: 1rem; }
 .tip { background: #f8f6f1; padding: 0.9rem 1rem; border-radius: 8px; margin: 0.6rem 0; }
 .tip strong { color: var(--gold); }
+#live-status { font-size: 0.85rem; color: #666; margin-top: 0.5rem; }
 footer { text-align: center; padding: 2rem 1rem; font-size: 0.9rem; color: #666; }
 @media (max-width: 700px) {
   .menu-toggle { display: block; }
@@ -68,13 +69,13 @@ footer { text-align: center; padding: 2rem 1rem; font-size: 0.9rem; color: #666;
   </nav>
 </header>
 <div class="container">
-  <div class="card">
-    <h2>Boxing Day — 26 December 2026</h2>
-    <p class="meta">Major metro meetings · Soft tracks expected · Australia</p>
-    <div class="tip"><strong>Sandown (VIC) Best:</strong> Queen Peta (R10) · Clevor Trever (R9) · Christmas Stakes: Hedged</div>
-    <div class="tip"><strong>Randwick (NSW) Best:</strong> Krasina (R3) · Hello Captain (R10)</div>
-    <div class="tip"><strong>Morphettville (SA) Best:</strong> Tropical House (R7) · Taking Omaha (R5)</div>
-    <div class="tip"><strong>Eagle Farm (QLD):</strong> War Eternal / Smexy (watch track)</div>
+  <div class="card" id="tips-card">
+    <h2 id="tips-title">Loading live tips…</h2>
+    <p class="meta" id="tips-meta">Fetching FormFav meetings</p>
+    <div id="tips-list">
+      <div class="tip"><strong>Fallback:</strong> Sandown Queen Peta · Randwick Krasina · Morphettville Tropical House</div>
+    </div>
+    <p id="live-status">Connecting to FormFav…</p>
   </div>
   <div class="card">
     <h2>How Gallops Guru works</h2>
@@ -85,5 +86,36 @@ footer { text-align: center; padding: 2rem 1rem; font-size: 0.9rem; color: #666;
 <footer>
   Gamble responsibly · 18+ · Not financial advice · <a href="https://gallopsguru.com" style="color:inherit;">gallopsguru.com</a>
 </footer>
+<script>
+async function loadTips() {
+  const status = document.getElementById('live-status');
+  const title = document.getElementById('tips-title');
+  const meta = document.getElementById('tips-meta');
+  const list = document.getElementById('tips-list');
+  try {
+    const today = new Date().toISOString().slice(0,10);
+    const res = await fetch(`/api/meetings?date=${today}`);
+    if (!res.ok) throw new Error('API error');
+    const data = await res.json();
+    const meetings = data.result || data.meetings || data || [];
+    const metro = meetings.filter(m => 
+      /sandown|randwick|morphettville|eagle farm|flemington|caulfield|rosehill|doomben/i.test(m.track || m.name || '')
+    );
+    title.textContent = metro.length ? 'Live FormFav Meetings' : 'No metro meetings today';
+    meta.textContent = metro.length ? `${metro.length} metro meeting(s) found` : 'Showing static fallback';
+    if (metro.length) {
+      list.innerHTML = metro.map(m => 
+        `<div class="tip"><strong>${m.track || m.name}:</strong> ${m.races?.length || '?'} races · ${m.date || today}</div>`
+      ).join('');
+      status.textContent = 'Live data from FormFav';
+    } else {
+      status.textContent = 'No live metro meetings — showing fallback';
+    }
+  } catch (e) {
+    status.textContent = 'Live data unavailable (set FORMFAV_KEY secret in Cloudflare Pages) — showing fallback';
+  }
+}
+loadTips();
+</script>
 </body>
 </html>

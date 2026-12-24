@@ -10,17 +10,31 @@
 <style>
 :root { --paper: #f3ecdf; --ink: #1a1714; --turf: #1e4a38; --gold: #b0893e; }
 body { font-family: system-ui, sans-serif; background: var(--paper); color: var(--ink); line-height: 1.6; margin: 0; }
-header { background: var(--turf); color: var(--paper); padding: 1.5rem; text-align: center; }
-a { color: var(--gold); }
+header { background: var(--turf); color: var(--paper); padding: 1.5rem 1rem; text-align: center; position: relative; }
+.menu-toggle { display: none; background: none; border: none; color: var(--paper); font-size: 1.6rem; cursor: pointer; position: absolute; right: 1rem; top: 1.1rem; }
+nav { margin-top: 0.75rem; }
+nav a { color: var(--paper); margin: 0 0.6rem; text-decoration: none; font-weight: 500; }
 .container { max-width: 800px; margin: 2rem auto; padding: 0 1.25rem; }
 .card { background: white; border-radius: 12px; padding: 1.5rem; border-left: 5px solid var(--gold); }
-nav { text-align: center; margin: 1rem 0; }
+a { color: var(--gold); }
+@media (max-width: 700px) {
+  .menu-toggle { display: block; }
+  nav { display: none; flex-direction: column; gap: 0.5rem; background: rgba(0,0,0,0.15); padding: 0.75rem; border-radius: 8px; }
+  nav.open { display: flex; }
+  nav a { margin: 0; }
+}
 </style>
 </head>
 <body>
 <header>
+  <button class="menu-toggle" aria-label="Toggle menu" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
   <h1>About Gallops Guru</h1>
-  <nav><a href="/">Home</a> · <a href="/tips.html">Tips</a> · <a href="/about.html">About</a></nav>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/tips.html">Tips</a>
+    <a href="/results.html">Results</a>
+    <a href="/about.html">About</a>
+  </nav>
 </header>
 <div class="container">
   <div class="card">
